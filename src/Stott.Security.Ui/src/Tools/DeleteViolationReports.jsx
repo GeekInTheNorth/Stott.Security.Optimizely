@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button, Form, Modal } from 'react-bootstrap';
+import { Button, Card, Form, Modal } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { format } from 'date-fns';
@@ -44,11 +44,12 @@ function DeleteViolationReports(props) {
 
     return (
         <>
-            <div className='my-4'>
-                <label className='form-label'>Delete CSP Violation Reports that were last reported on or before a specific date.</label><br />
-                <Button variant='danger' onClick={handleOpenModal}>Delete Reports</Button>
-                <div className='form-text'>Use this to remove violation reports that contain undesirable values, such as personal data within a URL. Reports are matched on the date they were last reported and cannot be recovered once deleted.</div>
-            </div>
+            <Card className='my-3'>
+                <Card.Body>
+                    <Card.Text className='mb-3'>Delete CSP Violation Reports that were last reported on or before a specific date.</Card.Text>
+                    <Button variant='danger' onClick={handleOpenModal}>Delete Reports</Button>
+                </Card.Body>
+            </Card>
             <Modal show={showModal} onHide={handleCloseModal} size='lg'>
                 <Modal.Header closeButton className='py-2'>
                     <Modal.Title>Delete CSP Violation Reports</Modal.Title>
