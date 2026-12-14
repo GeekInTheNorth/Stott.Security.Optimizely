@@ -117,6 +117,11 @@ public sealed class CspReportingController(
     [Route("[action]")]
     public async Task<IActionResult> DeleteReports(DateTime? beforeDate)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
         try
         {
             // Reports are deleted "on or before" the supplied date, so include the whole of that day.
