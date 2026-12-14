@@ -315,6 +315,20 @@ public class CspReportingControllerTests
     }
 
     [Test]
+    public async Task DeleteReports_GivenAnInvalidBeforeDate_ThenReturnsABadRequestWithoutDeletingAnyReports()
+    {
+        // Arrange: model binding of a value such as "not-a-date" leaves beforeDate null and records a model state error.
+        _controller.ModelState.AddModelError("beforeDate", "The value 'not-a-date' is not valid.");
+
+        // Act
+        var response = await _controller.DeleteReports(null);
+
+        // Assert
+        Assert.That(response, Is.AssignableFrom<BadRequestObjectResult>());
+        _mockReportService.Verify(x => x.DeleteAsync(It.IsAny<DateTime>()), Times.Never);
+    }
+
+    [Test]
     public void DeleteReports_WhenTheServiceThrowsAnException_ThenTheErrorIsReThrown()
     {
         // Arrange

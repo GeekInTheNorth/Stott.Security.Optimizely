@@ -29,8 +29,9 @@ test.describe('Tools: Delete CSP Violation Reports', () => {
       { blockedUri: oldViolationUri, violatedDirective: 'script-src', lastReported: toLocalTimestamp(daysAgo(10), 12, 0) },
       // Late on the selected date itself: deleted, proving "on or before" covers the whole day.
       { blockedUri: boundaryViolationUri, violatedDirective: 'img-src', lastReported: toLocalTimestamp(deleteOnOrBefore, 23, 30) },
-      // Just after the selected date: retained.
-      { blockedUri: recentViolationUri, violatedDirective: 'style-src', lastReported: toLocalTimestamp(daysAgo(4), 0, 30) },
+      // The first instant after the selected date (00:00:00 the next day): retained. This guards against the
+      // end-of-day threshold being rounded up to this midnight by an imprecise SQL parameter type.
+      { blockedUri: recentViolationUri, violatedDirective: 'style-src', lastReported: toLocalTimestamp(daysAgo(4), 0, 0) },
     ]);
   });
 
@@ -76,10 +77,12 @@ test.describe('Tools: Delete CSP Violation Reports', () => {
     expect((await response.json()).deletedCount).toBe(2);
     await expect(page.getByText('2 CSP violation report(s) were deleted.')).toBeVisible();
 
+    // Wait for the retained row first: it proves the list has rendered, so the zero-count checks
+    // below cannot pass early against the table's initial empty state.
     await violationsPage.open();
+    await expect(violationsPage.rowFor(recentViolationUri)).toHaveCount(1);
     await expect(violationsPage.rowFor(oldViolationUri)).toHaveCount(0);
     await expect(violationsPage.rowFor(boundaryViolationUri)).toHaveCount(0);
-    await expect(violationsPage.rowFor(recentViolationUri)).toHaveCount(1);
   });
 
   test('cancelling the modal does not delete any violation reports', async ({ page }) => {

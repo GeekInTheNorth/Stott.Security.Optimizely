@@ -55,9 +55,8 @@ function DeleteViolationReports(props) {
                     <Modal.Title>Delete CSP Violation Reports</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <p>All CSP violation reports, across every application and host, that were last reported on or before the selected date will be permanently deleted.</p>
                     <Form.Group>
-                        <Form.Label htmlFor='deleteViolationsBeforeDate' className='d-block'>Delete reports on or before</Form.Label>
+                        <Form.Label htmlFor='deleteViolationsBeforeDate' className='d-block'>Delete all CSP violation reports, across every application and host, that were last reported on or before the selected date:</Form.Label>
                         <DatePicker
                             id='deleteViolationsBeforeDate'
                             selected={selectedDate}

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -125,7 +126,9 @@ internal sealed class CspViolationReportRepository(Lazy<IStottSecurityDataContex
 
     public async Task<int> DeleteAsync(DateTime threshold)
     {
-        var thresholdParameter = new SqlParameter("@threshold", threshold);
+        // Bind explicitly as datetime2 to match the column; an inferred SQL datetime has 1/300s precision
+        // and would round an end-of-day threshold (23:59:59.9999999) up to midnight of the following day.
+        var thresholdParameter = new SqlParameter("@threshold", SqlDbType.DateTime2) { Value = threshold };
         var itemsDeleted = await context.Value.ExecuteSqlAsync(DeleteSql, thresholdParameter);
 
         return itemsDeleted;
