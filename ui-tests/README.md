@@ -68,17 +68,26 @@ ui-tests/
 │   ├── csp-source.spec.ts                    # Test 1 — CSP source round-trip
 │   ├── csp-source-{site,host}-scope.spec.ts  # CSP source scoping per context
 │   ├── csp-source-aggregation.spec.ts        # Global + site + host sources combine
+│   ├── csp-settings-url-validation.spec.ts   # FormUrl validation via the External Report-To Endpoint field
 │   ├── custom-headers-{global,site,host}-scope.spec.ts
-│   └── permissions-policy-{global,site,host}-scope.spec.ts
+│   ├── permissions-policy-{global,site,host}-scope.spec.ts
+│   ├── permissions-policy-source-validation.spec.ts  # FormWildcardSourceUrl validation via a specific source
+│   └── tools-delete-violation-reports.spec.ts        # Tools tab — delete CSP violation reports on or before a date
 └── helpers/
     ├── env.ts                       # Typed env-var access
     ├── auth.ts                      # CMS login helper
     ├── reset.ts                     # Calls /ui-tests/reset on the Sample app before each test
     ├── csp-page.ts                  # Page object for the CSP sources screen
+    ├── csp-settings-page.ts         # Page object for the CSP settings screen
     ├── custom-headers-page.ts       # Page object for the Response Headers screen
     ├── permissions-policy-page.ts   # Page object for the Permissions Policy screen
+    ├── tools-page.ts                # Page object for the Tools tab (delete violation reports modal)
+    ├── violations-page.ts           # Page object for the CSP violations tab
+    ├── violations.ts                # Seeds back-dated violations via /ui-tests/seed-violations
     └── *-headers.ts                 # Response header fetch/poll helpers
 ```
+
+`/ui-tests/reset` also clears every CSP violation report. Specs that need violations seed them with explicit `LastReported` values through the Sample app's `/ui-tests/seed-violations` endpoint, because the public reporting endpoint always stamps the current time.
 
 ## Context scopes (CMS 12)
 

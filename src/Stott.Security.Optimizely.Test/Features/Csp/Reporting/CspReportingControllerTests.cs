@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -266,5 +267,86 @@ public class CspReportingControllerTests
 
         // Assert
         _mockReportService.Verify(x => x.GetReportAsync(null, null, It.IsAny<DateTime>(), ReportSiteId, expected), Times.Once);
+    }
+
+    [Test]
+    [TestCase("2026-12-08T00:00:00")]
+    [TestCase("2026-12-08T14:30:15")]
+    [TestCase("2026-12-08T23:59:59")]
+    public async Task DeleteReports_GivenABeforeDate_ThenDeletesReportsUpToTheEndOfThatDay(string beforeDate)
+    {
+        // Arrange
+        var suppliedDate = DateTime.Parse(beforeDate, CultureInfo.InvariantCulture);
+        var expectedThreshold = new DateTime(2026, 12, 9).AddTicks(-1);
+
+        // Act
+        _ = await _controller.DeleteReports(suppliedDate);
+
+        // Assert
+        _mockReportService.Verify(x => x.DeleteAsync(expectedThreshold), Times.Once);
+    }
+
+    [Test]
+    public async Task DeleteReports_GivenNoBeforeDate_ThenDeletesReportsOlderThanTheRetentionPeriod()
+    {
+        // Arrange
+        DateTime? capturedThreshold = null;
+        _mockReportService.Setup(x => x.DeleteAsync(It.IsAny<DateTime>()))
+                          .Callback<DateTime>(threshold => capturedThreshold = threshold)
+                          .ReturnsAsync(0);
+
+        // Act
+        _ = await _controller.DeleteReports(null);
+
+        // Assert
+        Assert.That(capturedThreshold, Is.EqualTo(DateTime.Today.AddDays(0 - CspConstants.LogRetentionDays)));
+    }
+
+    [Test]
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(25)]
+    public async Task DeleteReports_WhenSuccessful_ThenReturnsAnOkJsonResponseWithTheDeletedCount(int deletedCount)
+    {
+        // Arrange
+        _mockReportService.Setup(x => x.DeleteAsync(It.IsAny<DateTime>()))
+                          .ReturnsAsync(deletedCount);
+
+        // Act
+        var response = await _controller.DeleteReports(new DateTime(2026, 12, 8));
+
+        // Assert
+        Assert.That(response, Is.AssignableFrom<ContentResult>());
+
+        var contentResult = (ContentResult)response;
+        Assert.That(contentResult.StatusCode, Is.EqualTo(200));
+
+        using var json = System.Text.Json.JsonDocument.Parse(contentResult.Content);
+        Assert.That(json.RootElement.GetProperty("deletedCount").GetInt32(), Is.EqualTo(deletedCount));
+    }
+
+    [Test]
+    public async Task DeleteReports_GivenAnInvalidBeforeDate_ThenReturnsABadRequestWithoutDeletingAnyReports()
+    {
+        // Arrange: model binding of a value such as "not-a-date" leaves beforeDate null and records a model state error.
+        _controller.ModelState.AddModelError("beforeDate", "The value 'not-a-date' is not valid.");
+
+        // Act
+        var response = await _controller.DeleteReports(null);
+
+        // Assert
+        Assert.That(response, Is.AssignableFrom<BadRequestObjectResult>());
+        _mockReportService.Verify(x => x.DeleteAsync(It.IsAny<DateTime>()), Times.Never);
+    }
+
+    [Test]
+    public void DeleteReports_WhenTheServiceThrowsAnException_ThenTheErrorIsReThrown()
+    {
+        // Arrange
+        _mockReportService.Setup(x => x.DeleteAsync(It.IsAny<DateTime>()))
+                          .ThrowsAsync(new Exception(string.Empty));
+
+        // Assert
+        Assert.ThrowsAsync<Exception>(() => _controller.DeleteReports(new DateTime(2026, 12, 8)));
     }
 }

@@ -230,11 +230,9 @@ export class PermissionsPolicyPage {
   }
 
   /**
-   * Open the Edit modal for the directive whose card title matches `directiveTitle`,
-   * set the enabled-state dropdown to `state`, fill specific-source rows where applicable,
-   * Save, and wait for the success toast.
+   * Open the Edit modal for the directive whose card title matches `directiveTitle` and return it.
    */
-  async setDirective(directiveTitle: string, state: PermissionPolicyEnabledState, sources: string[] = []): Promise<void> {
+  async openDirectiveEditor(directiveTitle: string): Promise<Locator> {
     await this.ensureAllDirectivesFilter();
 
     const card = this.directiveCard(directiveTitle);
@@ -245,13 +243,45 @@ export class PermissionsPolicyPage {
       has: this.page.locator('.modal-header', { hasText: directiveTitle }),
     }).first();
     await expect(modal).toBeVisible();
+    return modal;
+  }
+
+  /**
+   * In an open directive editor, select "Allow specific third party websites" and return the
+   * first specific-source input, adding a source row when none is shown.
+   */
+  async firstSpecificSourceInput(modal: Locator): Promise<Locator> {
+    await modal.locator(`select[aria-describedby='lblEnabledState']`).selectOption('SpecificSites');
+
+    const sourceInputs = modal.locator('input[type="text"][placeholder]');
+    if (await sourceInputs.count() === 0) {
+      await modal.getByRole('button', { name: 'Add Source' }).click();
+    }
+
+    const input = sourceInputs.first();
+    await expect(input).toBeVisible();
+    return input;
+  }
+
+  /** Close an open directive editor without saving. */
+  async cancelDirectiveEditor(modal: Locator): Promise<void> {
+    await modal.getByRole('button', { name: 'Cancel' }).click();
+    await expect(modal).toBeHidden({ timeout: 10_000 });
+  }
+
+  /**
+   * Open the Edit modal for the directive whose card title matches `directiveTitle`,
+   * set the enabled-state dropdown to `state`, fill specific-source rows where applicable,
+   * Save, and wait for the success toast.
+   */
+  async setDirective(directiveTitle: string, state: PermissionPolicyEnabledState, sources: string[] = []): Promise<void> {
+    const modal = await this.openDirectiveEditor(directiveTitle);
 
     await modal.locator(`select[aria-describedby='lblEnabledState']`).selectOption(state);
 
     if (state === 'ThisAndSpecificSites' || state === 'SpecificSites') {
-      // Selecting either state auto-adds an empty source row when none exists.
-      // Fill any existing inputs (the first 'Allow' state click already added one),
-      // then click "Add Source" for further sources.
+      // Fill any existing source inputs, then click "Add Source" for further sources.
+      // Selecting either state does not currently add an empty row by itself.
       const sourceInputs = modal.locator('input[type="text"][placeholder]');
       for (let i = 0; i < sources.length; i++) {
         if (i >= await sourceInputs.count()) {
