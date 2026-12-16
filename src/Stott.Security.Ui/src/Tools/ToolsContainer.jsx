@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { Container } from 'react-bootstrap';
 import ExportSettings from './ExportSettings';
 import ImportSettings from './ImportSettings';
+import DeleteViolationReports from './DeleteViolationReports';
 
 function ToolsContainer(props) {
     
@@ -11,6 +12,7 @@ function ToolsContainer(props) {
         <Container fluid='md'>
             <ExportSettings showToastNotificationEvent={handleShowToastNotification}></ExportSettings>
             <ImportSettings showToastNotificationEvent={handleShowToastNotification}></ImportSettings>
+            <DeleteViolationReports showToastNotificationEvent={handleShowToastNotification}></DeleteViolationReports>
         </Container>
     )
 }

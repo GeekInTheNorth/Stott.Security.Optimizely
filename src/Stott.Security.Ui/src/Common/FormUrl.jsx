@@ -52,7 +52,7 @@ function FormUrl(props) {
             setValidClass('is-valid');
             props.handleOnBlur && props.handleOnBlur(cleanUrl);
         }
-        catch(e) {
+        catch {
             setValidClass('is-invalid');
             // Don't update parent with invalid URL
         }
@@ -65,12 +65,13 @@ function FormUrl(props) {
                 return true;
             }
 
-            const parsedUrl = new URL(urlString);
+            // The URL constructor throws for an invalid URL, which is all that is needed here.
+            new URL(urlString);
 
             return true;
         }
-        catch(e){ 
-            return false; 
+        catch {
+            return false;
         }
     }
 
