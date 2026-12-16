@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Button, Form, Modal } from "react-bootstrap";
+import { Button, Card, Form, Modal } from "react-bootstrap";
 import { httpPost } from '../Common/httpClient';
 import ContextSelector from '../Common/ContextSelector';
 
@@ -88,11 +88,13 @@ function ImportSettings(props) {
 
   return (
     <>
-      <div className='my-4'>
-        <label className='form-label'>Import all CSP, CORS and other security headers to the selected context.</label><br />
-        <Button variant='success' onClick={handleOpenModal}>Import</Button>
-        <div className='form-text'>Please note that on a successful import, if the CSP would be enabled, it will also be set to Report Only Mode to allow you to validate your configuration.</div>
-      </div>
+      <Card className='my-3'>
+        <Card.Body>
+          <Card.Text className='mb-3'>Import all CSP, CORS and other security headers to the selected context.</Card.Text>
+          <Card.Text className='mb-3'>Please note that on a successful import, if the CSP would be enabled, it will also be set to Report Only Mode to allow you to validate your configuration.</Card.Text>
+          <Button variant='success' onClick={handleOpenModal}>Import Settings</Button>
+        </Card.Body>
+      </Card>
       <Modal show={showModal} onHide={handleCloseModal} size='lg'>
         <Modal.Header closeButton className="py-2">
           <Modal.Title>Import Settings</Modal.Title>

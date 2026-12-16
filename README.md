@@ -252,6 +252,8 @@ The tools tab introduces the ability to import and export your entire configurat
 
 There was a lot of consideration around whether export and import should include all contexts.  A decision was made to export and import at a specific level.  This allows you to copy settings from one Application to another irrespective of whether it is in the same environment or not.
 
+The Delete CSP Violation Reports function allows you to manually clear down CSP violation reports on or before a chosen date.  This is useful when a blocked URL has captured an undesirable value, such as a name or email address, and you do not want to wait for the scheduled job to remove reports older than 30 days.  Clicking "Delete Reports" opens a modal where you choose the date; confirming the delete permanently removes every report, across all Applications and Host Names, that was last reported on or before that date.
+
 ![Tools Tab](/Images/ToolsTab.png)
 
 ## Configuration
