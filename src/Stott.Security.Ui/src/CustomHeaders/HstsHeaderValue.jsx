@@ -15,8 +15,6 @@ function HstsHeaderValue(props) {
         }
 
         let parsedMaxAgeDays = 365;
-        let parsedIncludeSubDomains = false;
-        let parsedPreload = false;
 
         const maxAgeMatch = value.match(/max-age=(\d+)/i);
         if (maxAgeMatch) {
@@ -24,8 +22,8 @@ function HstsHeaderValue(props) {
             parsedMaxAgeDays = Math.max(1, Math.min(730, parsedMaxAgeDays));
         }
 
-        parsedIncludeSubDomains = /includeSubDomains/i.test(value);
-        parsedPreload = /preload/i.test(value);
+        const parsedIncludeSubDomains = /includeSubDomains/i.test(value);
+        const parsedPreload = /preload/i.test(value);
 
         return { maxAgeDays: parsedMaxAgeDays, includeSubDomains: parsedIncludeSubDomains, preload: parsedPreload };
     };
