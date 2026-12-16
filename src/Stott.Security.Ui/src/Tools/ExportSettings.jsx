@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { httpGet } from '../Common/httpClient';
 import PropTypes from 'prop-types';
-import { Button, Modal } from 'react-bootstrap';
+import { Button, Card, Modal } from 'react-bootstrap';
 import ContextSelector from '../Common/ContextSelector';
 
 function ExportSettings(props) {
@@ -57,10 +57,12 @@ function ExportSettings(props) {
 
     return (
         <>
-            <div className='my-4'>
-                <label className='form-label'>Export all CSP, CORS and other security headers for a selected context.</label><br/>
-                <Button variant='success' onClick={handleOpenModal}>Export</Button>
-            </div>
+            <Card className='my-3'>
+                <Card.Body>
+                    <Card.Text className='mb-3'>Export all CSP, CORS and other security headers for a selected context.</Card.Text>
+                    <Button variant='success' onClick={handleOpenModal}>Export Settings</Button>
+                </Card.Body>
+            </Card>
             <Modal show={showModal} onHide={handleCloseModal} size='lg'>
                 <Modal.Header closeButton className="py-2">
                     <Modal.Title>Export Settings</Modal.Title>

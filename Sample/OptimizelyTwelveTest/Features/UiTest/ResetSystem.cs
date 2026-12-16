@@ -39,6 +39,7 @@ public class ResetSystemController(
         var ppSettings = await context.PermissionPolicySettings.ToListAsync();
         var ppPermissions = await context.PermissionPolicies.ToListAsync();
         var customHeaders = await context.CustomHeaders.ToListAsync();
+        var cspViolations = await context.CspViolations.ToListAsync();
 
         context.CspSettings.RemoveRange(cspSettings);
         context.CspSources.RemoveRange(cspSources);
@@ -46,6 +47,7 @@ public class ResetSystemController(
         context.PermissionPolicySettings.RemoveRange(ppSettings);
         context.PermissionPolicies.RemoveRange(ppPermissions);
         context.CustomHeaders.RemoveRange(customHeaders);
+        context.CspViolations.RemoveRange(cspViolations);
 
         await context.SaveChangesAsync();
 

@@ -157,7 +157,7 @@ public sealed class PermissionPolicyServiceTests
     public async Task ListDirectivesAsync_WhenADeprecatedDirectiveHasNotBeenConfigured_ThenItIsNotReturned()
     {
         // Arrange
-        _mockRepository.Setup(x => x.ListDirectivesAsync(It.IsAny<Guid>(), It.IsAny<string>())).ReturnsAsync(new List<PermissionPolicyDirectiveModel>());
+        _mockRepository.Setup(x => x.ListDirectivesAsync(It.IsAny<Guid?>(), It.IsAny<string>())).ReturnsAsync(new List<PermissionPolicyDirectiveModel>());
 
         // Act
         var result = await _service.ListDirectivesAsync(null, null, null, PermissionPolicyEnabledFilter.All);
@@ -179,7 +179,7 @@ public sealed class PermissionPolicyServiceTests
         {
             new(entity, PermissionPolicyConstants.Find(PermissionPolicyConstants.DocumentDomain))
         };
-        _mockRepository.Setup(x => x.ListDirectivesAsync(It.IsAny<Guid>(), It.IsAny<string>())).ReturnsAsync(directives);
+        _mockRepository.Setup(x => x.ListDirectivesAsync(It.IsAny<Guid?>(), It.IsAny<string>())).ReturnsAsync(directives);
 
         // Act
         var result = await _service.ListDirectivesAsync(null, null, null, PermissionPolicyEnabledFilter.All);

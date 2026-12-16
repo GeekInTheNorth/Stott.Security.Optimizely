@@ -1,6 +1,7 @@
 ﻿namespace Stott.Security.Optimizely.Test.Features.Csp.Reporting.Repository;
 
 using System;
+using System.Data;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -209,6 +210,34 @@ public class CspViolationReportRepositoryTests
             Assert.That(parametersUsed.Length, Is.EqualTo(1));
             Assert.That(parametersUsed[0].ParameterName, Is.EqualTo("@threshold"));
             Assert.That(parametersUsed[0].Value, Is.EqualTo(datePassed));
+        });
+    }
+
+    [Test]
+    public async Task DeleteAsync_BindsTheThresholdAsDateTime2SoAnEndOfDayValueIsNotRoundedUpToTheNextDay()
+    {
+        // Arrange
+        var mockDatabase = new Mock<ICspDataContext>();
+        var lazyDatabase = new Lazy<ICspDataContext>(() => mockDatabase.Object);
+
+        _repository = new CspViolationReportRepository(lazyDatabase);
+
+        SqlParameter[] parametersUsed = null;
+        mockDatabase.Setup(x => x.ExecuteSqlAsync(It.IsAny<string>(), It.IsAny<SqlParameter[]>()))
+                    .Callback<string, SqlParameter[]>((_, x) => parametersUsed = x);
+
+        // An inferred SQL datetime would round this up to 2026-12-09 00:00:00.000 and also delete reports at that instant.
+        var endOfDay = new DateTime(2026, 12, 9).AddTicks(-1);
+
+        // Act
+        await _repository.DeleteAsync(endOfDay);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(parametersUsed, Is.Not.Null);
+            Assert.That(parametersUsed[0].SqlDbType, Is.EqualTo(SqlDbType.DateTime2));
+            Assert.That(parametersUsed[0].Value, Is.EqualTo(endOfDay));
         });
     }
 }

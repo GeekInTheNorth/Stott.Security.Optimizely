@@ -130,6 +130,33 @@ public sealed class CspReportingController : BaseController
         }
     }
 
+    [HttpDelete]
+    [Route("[action]")]
+    public async Task<IActionResult> DeleteReports(DateTime? beforeDate)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        try
+        {
+            // Reports are deleted "on or before" the supplied date, so include the whole of that day.
+            var threshold = beforeDate.HasValue
+                ? beforeDate.Value.Date.AddDays(1).AddTicks(-1)
+                : DateTime.Today.AddDays(0 - CspConstants.LogRetentionDays);
+
+            var deletedCount = await _service.DeleteAsync(threshold);
+
+            return CreateSuccessJson(new { DeletedCount = deletedCount });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "{LogPrefix} Failed to delete CSP Reports.", CspConstants.LogPrefix);
+            throw;
+        }
+    }
+
     private async Task ProcessReport(ICspReport report, Guid? siteId, string? hostName)
     {
         await _service.SaveAsync(report, siteId, hostName);
